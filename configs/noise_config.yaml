@@ -1,0 +1,92 @@
+# Noise Taxonomy Configuration for Noise-Aware Text-to-SQL
+# 7 Noise Categories x 3 Severity Levels (low, medium, high)
+
+noise_types:
+  irrelevant_injection:
+    description: "Add unrelated tables or columns to the retrieved context"
+    tests: "Resistance to distraction from irrelevant schema elements"
+    severity_levels:
+      low:
+        num_tables: 1
+        num_columns: 2
+      medium:
+        num_tables: 2
+        num_columns: 4
+      high:
+        num_tables: 4
+        num_columns: 8
+
+  near_match_distractors:
+    description: "Add similarly named columns/fields alongside genuine fields (e.g., created_at vs order_date)"
+    tests: "Fine-grained schema disambiguation"
+    severity_levels:
+      low:
+        num_distractors: 1
+      medium:
+        num_distractors: 3
+      high:
+        num_distractors: 5
+
+  required_element_omission:
+    description: "Remove a required table, column, or foreign-key join path from retrieved context"
+    tests: "Missing-evidence recognition and appropriate abstention"
+    severity_levels:
+      low:
+        omit_fks: 1
+        omit_columns: 0
+        omit_tables: 0
+      medium:
+        omit_fks: 1
+        omit_columns: 1
+        omit_tables: 0
+      high:
+        omit_fks: 2
+        omit_columns: 2
+        omit_tables: 1
+
+  misleading_descriptions:
+    description: "Attach inaccurate, inverted, or ambiguous descriptions to real schema fields"
+    tests: "Ability to prioritize structural evidence over misleading documentation"
+    severity_levels:
+      low:
+        num_fields: 1
+      medium:
+        num_fields: 3
+      high:
+        num_fields: 6
+
+  stale_metadata:
+    description: "Include outdated column/table aliases or conflicting schema deprecation notes"
+    tests: "Handling of stale or inconsistent documentation"
+    severity_levels:
+      low:
+        num_fields: 1
+      medium:
+        num_fields: 3
+      high:
+        num_fields: 5
+
+  value_distractors:
+    description: "Provide plausible sample values sourced from a different or irrelevant column"
+    tests: "Value grounding and literal selection under misleading examples"
+    severity_levels:
+      low:
+        num_fields: 1
+      medium:
+        num_fields: 3
+      high:
+        num_fields: 5
+
+  duplication_ordering:
+    description: "Repeat schema entries and reorder distractors ahead of relevant tables/columns"
+    tests: "Sensitivity to context layout, position bias, and redundancy"
+    severity_levels:
+      low:
+        num_duplicates: 1
+        shuffle_to_top: false
+      medium:
+        num_duplicates: 2
+        shuffle_to_top: true
+      high:
+        num_duplicates: 4
+        shuffle_to_top: true

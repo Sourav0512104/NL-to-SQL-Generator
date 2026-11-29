@@ -1,0 +1,290 @@
+# Example benchmark questions across the 3 Phase-1 sample databases
+
+ecommerce:
+  - question: "Which five products had the highest total sales revenue?"
+    gold_tables: ["products", "order_items"]
+    gold_columns: ["name", "quantity", "unit_price", "discount"]
+    reference_sql: |
+      SELECT p.name, ROUND(SUM(oi.quantity * oi.unit_price * (1.0 - oi.discount)), 2) AS total_revenue
+      FROM products p
+      JOIN order_items oi ON p.product_id = oi.product_id
+      GROUP BY p.product_id, p.name
+      ORDER BY total_revenue DESC
+      LIMIT 5;
+    difficulty: "medium"
+    notes: "Tests revenue aggregation vs product price and join path products->order_items."
+
+  - question: "How many customers are in each country?"
+    gold_tables: ["customers"]
+    gold_columns: ["country", "customer_id"]
+    reference_sql: |
+      SELECT country, COUNT(*) AS customer_count
+      FROM customers
+      GROUP BY country
+      ORDER BY customer_count DESC;
+    difficulty: "easy"
+    notes: "Simple single-table GROUP BY aggregation."
+
+  - question: "What is the average product price for each category?"
+    gold_tables: ["products"]
+    gold_columns: ["category", "price"]
+    reference_sql: |
+      SELECT category, ROUND(AVG(price), 2) AS avg_price
+      FROM products
+      GROUP BY category
+      ORDER BY avg_price DESC;
+    difficulty: "easy"
+    notes: "Tests distinguishing products.category string column from categories table."
+
+  - question: "List the top 5 customers by total order spending for delivered orders."
+    gold_tables: ["customers", "orders"]
+    gold_columns: ["name", "status", "total_amount"]
+    reference_sql: |
+      SELECT c.name, ROUND(SUM(o.total_amount), 2) AS total_spent
+      FROM customers c
+      JOIN orders o ON c.customer_id = o.customer_id
+      WHERE o.status = 'delivered'
+      GROUP BY c.customer_id, c.name
+      ORDER BY total_spent DESC
+      LIMIT 5;
+    difficulty: "medium"
+    notes: "Tests literal grounding ('delivered') and FK join customers->orders."
+
+  - question: "How many orders were placed in 2024?"
+    gold_tables: ["orders"]
+    gold_columns: ["order_id", "order_date"]
+    reference_sql: |
+      SELECT COUNT(*) AS order_count
+      FROM orders
+      WHERE order_date >= '2024-01-01' AND order_date <= '2024-12-31';
+    difficulty: "easy"
+    notes: "Key near-match test: orders.order_date vs customers.created_at / injected created_date."
+
+  - question: "Which products have an average rating above 4.0 with at least 2 reviews?"
+    gold_tables: ["products", "reviews"]
+    gold_columns: ["name", "rating", "review_id"]
+    reference_sql: |
+      SELECT p.name, ROUND(AVG(r.rating), 2) AS avg_rating, COUNT(r.review_id) AS review_count
+      FROM products p
+      JOIN reviews r ON p.product_id = r.product_id
+      GROUP BY p.product_id, p.name
+      HAVING AVG(r.rating) > 4.0 AND COUNT(r.review_id) >= 2
+      ORDER BY avg_rating DESC;
+    difficulty: "hard"
+    notes: "Tests GROUP BY + HAVING clause and multi-condition filtering."
+
+  - question: "Find products that have never been ordered."
+    gold_tables: ["products", "order_items"]
+    gold_columns: ["product_id", "name"]
+    reference_sql: |
+      SELECT p.product_id, p.name, p.category
+      FROM products p
+      WHERE p.product_id NOT IN (SELECT DISTINCT product_id FROM order_items);
+    difficulty: "hard"
+    notes: "Tests subquery / anti-join reasoning."
+
+  - question: "What is the total revenue for each product category in 2024?"
+    gold_tables: ["products", "order_items", "orders"]
+    gold_columns: ["category", "order_date", "quantity", "unit_price"]
+    reference_sql: |
+      SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price * (1.0 - oi.discount)), 2) AS revenue_2024
+      FROM products p
+      JOIN order_items oi ON p.product_id = oi.product_id
+      JOIN orders o ON oi.order_id = o.order_id
+      WHERE o.order_date >= '2024-01-01'
+      GROUP BY p.category
+      ORDER BY revenue_2024 DESC;
+    difficulty: "hard"
+    notes: "3-table join sensitive to FK omission and date column near-matches."
+
+university:
+  - question: "What is the average GPA of students in each department?"
+    gold_tables: ["students", "departments"]
+    gold_columns: ["name", "gpa", "major_dept_id"]
+    reference_sql: |
+      SELECT d.name AS department, ROUND(AVG(s.gpa), 2) AS avg_gpa
+      FROM departments d
+      JOIN students s ON d.dept_id = s.major_dept_id
+      GROUP BY d.dept_id, d.name
+      ORDER BY avg_gpa DESC;
+    difficulty: "medium"
+    notes: "Tests non-obvious FK name major_dept_id -> dept_id."
+
+  - question: "Which 5 professors have the highest salary?"
+    gold_tables: ["professors"]
+    gold_columns: ["name", "title", "salary"]
+    reference_sql: |
+      SELECT name, title, salary
+      FROM professors
+      ORDER BY salary DESC
+      LIMIT 5;
+    difficulty: "easy"
+    notes: "Simple ORDER BY DESC LIMIT."
+
+  - question: "How many courses are offered at the graduate level?"
+    gold_tables: ["courses"]
+    gold_columns: ["course_id", "level"]
+    reference_sql: |
+      SELECT COUNT(*) AS graduate_courses
+      FROM courses
+      WHERE level = 'graduate';
+    difficulty: "easy"
+    notes: "Tests literal grounding on courses.level."
+
+  - question: "List all Computer Science courses and their assigned professors."
+    gold_tables: ["departments", "courses", "teaching_assignments", "professors"]
+    gold_columns: ["name", "semester", "year"]
+    reference_sql: |
+      SELECT c.name AS course_name, p.name AS professor_name, ta.semester, ta.year
+      FROM courses c
+      JOIN departments d ON c.dept_id = d.dept_id
+      JOIN teaching_assignments ta ON c.course_id = ta.course_id
+      JOIN professors p ON ta.prof_id = p.prof_id
+      WHERE d.name = 'Computer Science';
+    difficulty: "hard"
+    notes: "4-table join path testing retrieval completeness and FK grounding."
+
+  - question: "Which departments have a budget over 3000000?"
+    gold_tables: ["departments"]
+    gold_columns: ["name", "building", "budget"]
+    reference_sql: |
+      SELECT name, building, budget
+      FROM departments
+      WHERE budget > 3000000
+      ORDER BY budget DESC;
+    difficulty: "easy"
+    notes: "Numeric filter with ordering."
+
+  - question: "Find students who enrolled in at least 3 courses in 2024."
+    gold_tables: ["students", "enrollments"]
+    gold_columns: ["name", "year", "enrollment_id"]
+    reference_sql: |
+      SELECT s.name, COUNT(e.enrollment_id) AS course_count
+      FROM students s
+      JOIN enrollments e ON s.student_id = e.student_id
+      WHERE e.year = 2024
+      GROUP BY s.student_id, s.name
+      HAVING COUNT(e.enrollment_id) >= 3
+      ORDER BY course_count DESC;
+    difficulty: "medium"
+    notes: "Distinguishes enrollments.year from students.enrollment_year."
+
+  - question: "Which courses have the highest number of student enrollments?"
+    gold_tables: ["courses", "enrollments"]
+    gold_columns: ["name", "enrollment_id"]
+    reference_sql: |
+      SELECT c.name, COUNT(e.enrollment_id) AS enrolled_students
+      FROM courses c
+      JOIN enrollments e ON c.course_id = e.course_id
+      GROUP BY c.course_id, c.name
+      ORDER BY enrolled_students DESC
+      LIMIT 5;
+    difficulty: "medium"
+    notes: "Aggregation over enrollments."
+
+  - question: "List professors whose salary is above the university average salary."
+    gold_tables: ["professors"]
+    gold_columns: ["name", "title", "salary"]
+    reference_sql: |
+      SELECT name, title, salary
+      FROM professors
+      WHERE salary > (SELECT AVG(salary) FROM professors)
+      ORDER BY salary DESC;
+    difficulty: "hard"
+    notes: "Scalar subquery comparison."
+
+music:
+  - question: "Which 5 songs have the most plays?"
+    gold_tables: ["songs"]
+    gold_columns: ["title", "plays"]
+    reference_sql: |
+      SELECT title, plays
+      FROM songs
+      ORDER BY plays DESC
+      LIMIT 5;
+    difficulty: "easy"
+    notes: "Top-N ranking on songs.plays."
+
+  - question: "What is the total number of plays for each artist?"
+    gold_tables: ["artists", "albums", "songs"]
+    gold_columns: ["name", "plays"]
+    reference_sql: |
+      SELECT ar.name AS artist_name, SUM(s.plays) AS total_plays
+      FROM artists ar
+      JOIN albums al ON ar.artist_id = al.artist_id
+      JOIN songs s ON al.album_id = s.album_id
+      GROUP BY ar.artist_id, ar.name
+      ORDER BY total_plays DESC;
+    difficulty: "medium"
+    notes: "Multi-hop join artists -> albums -> songs."
+
+  - question: "List all public playlists and how many songs each contains."
+    gold_tables: ["playlists", "playlist_songs"]
+    gold_columns: ["name", "is_public", "song_id"]
+    reference_sql: |
+      SELECT p.name, COUNT(ps.song_id) AS song_count
+      FROM playlists p
+      JOIN playlist_songs ps ON p.playlist_id = ps.playlist_id
+      WHERE p.is_public = 1
+      GROUP BY p.playlist_id, p.name
+      ORDER BY song_count DESC;
+    difficulty: "medium"
+    notes: "Boolean integer filter is_public = 1."
+
+  - question: "How many artists belong to each genre?"
+    gold_tables: ["artists"]
+    gold_columns: ["genre", "artist_id"]
+    reference_sql: |
+      SELECT genre, COUNT(*) AS artist_count
+      FROM artists
+      GROUP BY genre
+      ORDER BY artist_count DESC;
+    difficulty: "easy"
+    notes: "Simple grouping on artists.genre."
+
+  - question: "Which albums were released after 2021?"
+    gold_tables: ["albums", "artists"]
+    gold_columns: ["title", "release_date", "name"]
+    reference_sql: |
+      SELECT al.title, ar.name AS artist_name, al.release_date
+      FROM albums al
+      JOIN artists ar ON al.artist_id = ar.artist_id
+      WHERE al.release_date > '2021-12-31'
+      ORDER BY al.release_date DESC;
+    difficulty: "medium"
+    notes: "Tests release_date vs formed_year."
+
+  - question: "What is the average song duration in seconds per genre?"
+    gold_tables: ["albums", "songs"]
+    gold_columns: ["genre", "duration_seconds"]
+    reference_sql: |
+      SELECT al.genre, ROUND(AVG(s.duration_seconds), 1) AS avg_duration_sec
+      FROM albums al
+      JOIN songs s ON al.album_id = s.album_id
+      GROUP BY al.genre
+      ORDER BY avg_duration_sec DESC;
+    difficulty: "medium"
+    notes: "Tests joining songs with albums to get genre."
+
+  - question: "Which users completed the most song listens?"
+    gold_tables: ["user_listening_history"]
+    gold_columns: ["user_name", "completed"]
+    reference_sql: |
+      SELECT user_name, COUNT(*) AS completed_listens
+      FROM user_listening_history
+      WHERE completed = 1
+      GROUP BY user_name
+      ORDER BY completed_listens DESC;
+    difficulty: "easy"
+    notes: "Tests listening history table."
+
+  - question: "Find artists who have more than 5000000 monthly listeners."
+    gold_tables: ["artists"]
+    gold_columns: ["name", "genre", "monthly_listeners"]
+    reference_sql: |
+      SELECT name, genre, country, monthly_listeners
+      FROM artists
+      WHERE monthly_listeners > 5000000
+      ORDER BY monthly_listeners DESC;
+    difficulty: "easy"
+    notes: "Numeric threshold query."

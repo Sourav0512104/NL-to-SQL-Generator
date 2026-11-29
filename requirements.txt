@@ -1,0 +1,32 @@
+# Core ML & NLP
+torch>=2.0
+transformers>=4.35
+peft>=0.7
+bitsandbytes>=0.41
+trl>=0.7
+datasets>=2.14
+accelerate>=0.24
+sentence-transformers>=2.2
+
+# SQL & Database
+sqlglot>=20.0
+sqlparse>=0.5
+
+# Retrieval & Similarity
+scikit-learn>=1.3
+
+# Demo UI
+gradio>=4.0
+plotly>=5.0
+
+# Utilities
+numpy>=1.24
+pandas>=2.0
+scipy>=1.11
+tqdm>=4.65
+pyyaml>=6.0
+jsonlines>=4.0
+rich>=13.0
+
+# API-based model backends
+google-generativeai>=0.8

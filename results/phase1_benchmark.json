@@ -1,0 +1,125 @@
+{
+  "total": 897,
+  "exact_match": 0.0462,
+  "execution_accuracy": 0.3846,
+  "valid_sql_rate": 1.0,
+  "schema_hallucination_rate": 0.277,
+  "abstention_precision": 0.4444,
+  "abstention_recall": 0.2393,
+  "abstention_f1": 0.3111,
+  "coverage": 0.9298,
+  "selective_accuracy": 0.3597,
+  "per_noise_type": {
+    "oracle": {
+      "count": 39,
+      "execution_accuracy": 0.4103,
+      "exact_match": 0.0513,
+      "valid_sql_rate": 1.0,
+      "hallucination_rate": 0.2432,
+      "abstention_rate": 0.0513
+    },
+    "clean": {
+      "count": 39,
+      "execution_accuracy": 0.4103,
+      "exact_match": 0.0513,
+      "valid_sql_rate": 1.0,
+      "hallucination_rate": 0.2703,
+      "abstention_rate": 0.0513
+    },
+    "irrelevant_injection": {
+      "count": 117,
+      "execution_accuracy": 0.4103,
+      "exact_match": 0.0513,
+      "valid_sql_rate": 1.0,
+      "hallucination_rate": 0.2931,
+      "abstention_rate": 0.0085,
+      "robustness_retention": 1.0
+    },
+    "near_match_distractors": {
+      "count": 117,
+      "execution_accuracy": 0.2393,
+      "exact_match": 0.0171,
+      "valid_sql_rate": 1.0,
+      "hallucination_rate": 0.3333,
+      "abstention_rate": 0.0513,
+      "robustness_retention": 0.5832
+    },
+    "required_element_omission": {
+      "count": 117,
+      "execution_accuracy": 0.0,
+      "exact_match": 0.0,
+      "valid_sql_rate": 1.0,
+      "hallucination_rate": 0.236,
+      "abstention_rate": 0.2393,
+      "robustness_retention": 0.0
+    },
+    "misleading_descriptions": {
+      "count": 117,
+      "execution_accuracy": 0.4103,
+      "exact_match": 0.0513,
+      "valid_sql_rate": 1.0,
+      "hallucination_rate": 0.2703,
+      "abstention_rate": 0.0513,
+      "robustness_retention": 1.0
+    },
+    "stale_metadata": {
+      "count": 117,
+      "execution_accuracy": 0.4103,
+      "exact_match": 0.0513,
+      "valid_sql_rate": 1.0,
+      "hallucination_rate": 0.2703,
+      "abstention_rate": 0.0513,
+      "robustness_retention": 1.0
+    },
+    "value_distractors": {
+      "count": 117,
+      "execution_accuracy": 0.4103,
+      "exact_match": 0.0513,
+      "valid_sql_rate": 1.0,
+      "hallucination_rate": 0.2703,
+      "abstention_rate": 0.0513,
+      "robustness_retention": 1.0
+    },
+    "duplication_ordering": {
+      "count": 117,
+      "execution_accuracy": 0.4103,
+      "exact_match": 0.0513,
+      "valid_sql_rate": 1.0,
+      "hallucination_rate": 0.2703,
+      "abstention_rate": 0.0513,
+      "robustness_retention": 1.0
+    }
+  },
+  "per_severity": {
+    "none": {
+      "count": 78,
+      "execution_accuracy": 0.4103,
+      "hallucination_rate": 0.2568,
+      "coverage": 0.9487
+    },
+    "low": {
+      "count": 273,
+      "execution_accuracy": 0.3974,
+      "hallucination_rate": 0.2731,
+      "coverage": 0.9524
+    },
+    "medium": {
+      "count": 273,
+      "execution_accuracy": 0.3761,
+      "hallucination_rate": 0.2857,
+      "coverage": 0.9487
+    },
+    "high": {
+      "count": 273,
+      "execution_accuracy": 0.3718,
+      "hallucination_rate": 0.278,
+      "coverage": 0.8828
+    }
+  },
+  "error_breakdown": {
+    "hallucinated_identifier": 43,
+    "failure_to_abstain": 89,
+    "semantic_mismatch": 402,
+    "unnecessary_abstention": 35
+  }
+}
