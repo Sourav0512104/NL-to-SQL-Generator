@@ -1,4 +1,4 @@
-# Core ML & NLP
+# Core ML & NLP (Local SLM Inference)
 torch>=2.0
 transformers>=4.35
 peft>=0.7
@@ -15,9 +15,9 @@ sqlparse>=0.5
 # Retrieval & Similarity
 scikit-learn>=1.3
 
-# Demo UI
-gradio>=4.0
-plotly>=5.0
+# Backend API Server
+fastapi>=0.110
+uvicorn>=0.27
 
 # Utilities
 numpy>=1.24
@@ -27,6 +27,5 @@ tqdm>=4.65
 pyyaml>=6.0
 jsonlines>=4.0
 rich>=13.0
-
-# API-based model backends
-google-generativeai>=0.8
+tabulate>=0.9
+huggingface_hub>=0.20
