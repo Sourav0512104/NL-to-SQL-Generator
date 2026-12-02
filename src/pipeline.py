@@ -17,7 +17,7 @@ from src.sql_verifier import SQLVerifier
 
 
 class NLToSQLPipeline:
-    def __init__(self, generator_backend="huggingface", db_dir=None, config_path=None,
+    def __init__(self, generator_backend="ollama", db_dir=None, config_path=None,
                  retrieval_method="hybrid", **gen_kw):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         self.db_dir = db_dir or os.path.join(root, "data", "databases")

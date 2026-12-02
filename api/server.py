@@ -27,7 +27,7 @@ from src.prompt_builder import PromptBuilder
 
 app = FastAPI(
     title="Noise-Aware Text-to-SQL API",
-    description="Local Qwen2.5-Coder-1.5B-Instruct Text-to-SQL research workbench with schema noise injection and 7-layer verification.",
+    description="Local Ollama (qwen2.5-coder:1.5b) Text-to-SQL research workbench with schema noise injection and 7-layer verification.",
     version="1.0.0",
 )
 
@@ -47,16 +47,16 @@ BENCHMARK_JSON = os.path.join(ROOT_DIR, "results", "phase1_benchmark.json")
 
 SAMPLE_DBS = {"ecommerce", "university", "music"}
 
-# Load local Qwen2.5-Coder-1.5B-Instruct model (with optional Phase-2 LoRA adapter)
-_model_name = os.environ.get("SLM_MODEL", "Qwen/Qwen2.5-Coder-1.5B-Instruct")
-_adapter_path = os.environ.get("SLM_ADAPTER_PATH") or None
+# Load local Ollama qwen2.5-coder:1.5b model
+_model_name = os.environ.get("SLM_MODEL", "qwen2.5-coder:1.5b")
+_ollama_url = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
 
 pipeline = NLToSQLPipeline(
-    generator_backend="huggingface",
+    generator_backend="ollama",
     db_dir=DB_DIR,
     config_path=CONFIG_PATH,
     model_name=_model_name,
-    adapter_path=_adapter_path,
+    base_url=_ollama_url,
 )
 
 pb = PromptBuilder(dialect="sqlite")

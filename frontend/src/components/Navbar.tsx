@@ -88,7 +88,7 @@ export function Navbar({ activeTab, onTabChange, health }: NavbarProps) {
             />
             <Cpu className="h-3.5 w-3.5 text-zinc-500" />
             <span className="font-mono text-[11px] max-w-[200px] truncate">
-              {health?.generator.model || "Qwen2.5-Coder-1.5B-Instruct"}
+              {health?.generator.model || "qwen2.5-coder:1.5b (Ollama)"}
             </span>
           </div>
         </div>
